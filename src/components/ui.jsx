@@ -26,3 +26,14 @@ export function Empty({ title, text, to, action, onAction }) {
 }
 
 export const monthLabel = (d = new Date()) => d.toLocaleString('en-US', { month: 'short', year: 'numeric' })
+
+export function Field({ id, label, hint, error, children }) {
+  return (
+    <div>
+      <label htmlFor={id} className="block text-[.93rem] font-semibold mb-1.5">{label}</label>
+      {children}
+      {error ? <p id={`${id}-msg`} className="mt-1.5 text-[.85rem] font-semibold text-[#c2410c]" role="alert">{error}</p>
+        : hint ? <p id={`${id}-msg`} className="hint mt-1.5">{hint}</p> : null}
+    </div>
+  )
+}

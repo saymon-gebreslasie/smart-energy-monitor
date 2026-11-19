@@ -8,11 +8,11 @@ import { Legend, LoadBand } from '../components/Charts.jsx'
 import Icon from '../components/Icon.jsx'
 
 const DEVICES = [
-  { name: 'Electric kettle', watts: 1800, hours: 0.5, max: 3 },
-  { name: 'Television', watts: 100, hours: 5, max: 12 },
-  { name: 'Electric fan', watts: 60, hours: 8, max: 24 },
-  { name: 'Electric iron', watts: 1200, hours: 0.5, max: 4 },
-  { name: 'Electric stove', watts: 1500, hours: 1.5, max: 6 },
+  { name: 'Electric kettle', label: 'Kettle', watts: 1800, hours: 0.5, max: 3 },
+  { name: 'Television', label: 'Television', watts: 100, hours: 5, max: 12 },
+  { name: 'Electric fan', label: 'Fan', watts: 60, hours: 8, max: 24 },
+  { name: 'Electric iron', label: 'Iron', watts: 1200, hours: 0.5, max: 4 },
+  { name: 'Electric stove', label: 'Stove', watts: 1500, hours: 1.5, max: 6 },
 ]
 const EXAMPLE_RATE = 2
 
@@ -24,7 +24,7 @@ function TryOne() {
   const choose = (n) => { setI(n); setHours(DEVICES[n].hours) }
 
   return (
-    <div className="rounded-[1.75rem] bg-white text-slate-ink p-5 sm:p-7 shadow-[0_30px_60px_-30px_rgba(0,0,0,.55)]">
+    <div className="lg:self-center rounded-[1.75rem] bg-white text-slate-ink p-5 sm:p-7 shadow-[0_30px_60px_-30px_rgba(0,0,0,.55)]">
       <h2 className="text-xl font-bold text-ink">Try one appliance</h2>
       <p className="hint mt-1">Pick something at home and drag the hours.</p>
 
@@ -32,7 +32,7 @@ function TryOne() {
         {DEVICES.map((x, n) => (
           <button key={x.name} onClick={() => choose(n)} aria-pressed={n === i}
             className={`rounded-full px-3.5 py-1.5 text-[.9rem] font-semibold border-2 transition-colors ${n === i ? 'bg-ink border-ink text-white' : 'border-line hover:border-teal text-slate-ink'}`}>
-            {x.name.replace('Electric ', '')}
+            {x.label}
           </button>
         ))}
       </div>

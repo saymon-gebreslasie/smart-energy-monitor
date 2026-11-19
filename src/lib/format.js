@@ -14,3 +14,6 @@ export function fmtEtb(n) {
 
 export const fmtPct = (fraction) => `${Math.round(fraction * 100)}%`
 export const fmtNum = (n) => f2.format(n)
+
+const fixed2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+export const fmtKwh2 = (n) => (Number.isFinite(n) ? fixed2.format(n) : '0.00')

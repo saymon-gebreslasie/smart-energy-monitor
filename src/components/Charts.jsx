@@ -1,4 +1,4 @@
-import { fmtKwh, fmtPct } from '../lib/format.js'
+import { fmtKwh, fmtKwh2, fmtPct } from '../lib/format.js'
 
 export const PALETTE = ['#134E4A', '#0F766E', '#F59E0B', '#14B8A6', '#FCD34D', '#94A3B8']
 export const PALETTE_DARK = ['#F59E0B', '#2DD4BF', '#FCD34D', '#5EEAD4', '#94A3B8', '#CCFBF1']
@@ -74,7 +74,7 @@ export function BarList({ rows, unit = 'kWh/day' }) {
         <li key={r.id}>
           <div className="flex items-baseline justify-between gap-3 text-[.95rem]">
             <span className="font-semibold">{r.name}</span>
-            <span><span className="num text-ink">{fmtKwh(r.kwh)}</span> <span className="hint">{unit}</span></span>
+            <span><span className="num text-ink">{fmtKwh2(r.kwh)}</span> <span className="hint">{unit}</span></span>
           </div>
           <div className="mt-1.5 h-3 rounded-full bg-mist overflow-hidden">
             <div className="band-seg h-full rounded-full" style={{ width: `${(r.kwh / max) * 100}%`, background: i === 0 ? '#F59E0B' : '#0F766E', animationDelay: `${i * 60}ms` }} />
@@ -107,7 +107,7 @@ export function Columns({ items, unit, average }) {
         return (
           <g key={d.label + i}>
             <rect x={cx - bw / 2} y={y(d.value)} width={bw} height={base - y(d.value)} rx="7" fill={d.value === best ? '#F59E0B' : '#0F766E'} />
-            <text x={cx} y={y(d.value) - 5} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#134E4A">{fmtKwh(d.value)}</text>
+            <text x={cx} y={y(d.value) - 5} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#134E4A" stroke="#fff" strokeWidth="4" paintOrder="stroke">{fmtKwh(d.value)}</text>
             <text x={cx} y={base + 18} textAnchor="middle" fontSize="11" fill="#64748B">{d.label}</text>
           </g>
         )
