@@ -4,7 +4,7 @@ import { totals } from '../lib/calc.js'
 
 const KEY = 'smart-energy-monitor.v1'
 
-const blank = { mode: 'demo', name: '', tariff: '', appliances: [], snapshots: [] }
+const blank = { mode: 'demo', name: '', tariff: '', appliances: [], snapshots: [], demoAppliances: null }
 
 function load() {
   try {
@@ -15,6 +15,7 @@ function load() {
       name: typeof raw.name === 'string' ? raw.name.slice(0, 40) : '',
       tariff: raw.tariff === '' || Number(raw.tariff) > 0 ? raw.tariff : '',
       appliances: Array.isArray(raw.appliances) ? raw.appliances.filter((a) => a && a.id && a.name) : [],
+      demoAppliances: Array.isArray(raw.demoAppliances) ? raw.demoAppliances.filter((a) => a && a.id && a.name) : null,
       snapshots: Array.isArray(raw.snapshots) ? raw.snapshots.filter((s) => s && s.id && Number.isFinite(s.kwhMonth)) : [],
     }
   } catch {
@@ -24,16 +25,24 @@ function load() {
 
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(16).slice(2)}`)
 
+/** Applies a change to the list currently in view: the demo copy or the user's own. */
+function edit(state, fn) {
+  if (state.mode === 'demo') return { ...state, demoAppliances: fn(state.demoAppliances ?? DEMO_APPLIANCES) }
+  return { ...state, appliances: fn(state.appliances) }
+}
+
 function reducer(state, action) {
   switch (action.type) {
     case 'mode':
       return { ...state, mode: action.mode }
     case 'add':
-      return { ...state, appliances: [...state.appliances, { ...action.appliance, id: uid() }] }
+      return edit(state, (l) => [...l, { ...action.appliance, id: uid() }])
     case 'update':
-      return { ...state, appliances: state.appliances.map((a) => (a.id === action.appliance.id ? action.appliance : a)) }
+      return edit(state, (l) => l.map((a) => (a.id === action.appliance.id ? action.appliance : a)))
     case 'delete':
-      return { ...state, appliances: state.appliances.filter((a) => a.id !== action.id) }
+      return edit(state, (l) => l.filter((a) => a.id !== action.id))
+    case 'resetDemo':
+      return { ...state, demoAppliances: null }
     case 'tariff':
       return { ...state, tariff: action.value }
     case 'name':
@@ -64,7 +73,7 @@ export function StoreProvider({ children }) {
 
   const value = useMemo(() => {
     const isDemo = state.mode === 'demo'
-    const appliances = isDemo ? DEMO_APPLIANCES : state.appliances
+    const appliances = isDemo ? state.demoAppliances ?? DEMO_APPLIANCES : state.appliances
     const tariff = isDemo ? DEMO_TARIFF : state.tariff
     const snapshots = isDemo ? DEMO_SNAPSHOTS : state.snapshots
     const name = isDemo ? DEMO_NAME : state.name.trim() || 'My household'
@@ -77,6 +86,8 @@ export function StoreProvider({ children }) {
       rawName: state.name,
       week: isDemo ? DEMO_WEEK : null,
       sum: totals(appliances),
+      demoEdited: state.demoAppliances !== null,
+      resetDemo: () => dispatch({ type: 'resetDemo' }),
       startMine: () => dispatch({ type: 'mode', mode: 'mine' }),
       startDemo: () => dispatch({ type: 'mode', mode: 'demo' }),
       add: (appliance) => dispatch({ type: 'add', appliance }),

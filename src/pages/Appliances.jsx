@@ -13,7 +13,7 @@ const power = (a) => ({ watts: `${a.watts} W`, kwhDay: `${a.kwh} kWh/day`, kwhCy
 const hours = (a) => (a.input === 'watts' ? `${a.hours} h` : a.input === 'kwhCycle' ? `${a.cyclesPerWeek}/week` : 'known')
 
 export default function Appliances() {
-  const { isDemo, appliances, tariff, sum, add, update, remove, startMine } = useData()
+  const { isDemo, appliances, tariff, sum, add, update, remove, startMine, resetDemo, demoEdited } = useData()
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('All')
   const [editing, setEditing] = useState(null) // null | 'new' | appliance
@@ -23,7 +23,7 @@ export default function Appliances() {
   const list = appliances.filter((a) => (cat === 'All' || a.category === cat) && a.name.toLowerCase().includes(q.trim().toLowerCase()))
   const monthCost = cost(sum.month, tariff)
 
-  const actions = (a) => isDemo ? null : (
+  const actions = (a) => (
     <div className="flex gap-1">
       <button className="btn btn-quiet btn-sm" onClick={() => setEditing(a)} aria-label={`Edit ${a.name}`}><Icon name="edit" size={16} /><span className="hidden lg:inline">Edit</span></button>
       <button className="btn btn-quiet btn-sm hover:!border-[#c2410c] hover:!text-[#c2410c]" onClick={() => setDeleting(a)} aria-label={`Delete ${a.name}`}><Icon name="trash" size={16} /><span className="hidden lg:inline">Delete</span></button>
@@ -32,15 +32,18 @@ export default function Appliances() {
 
   return (
     <>
-      <PageHead title="My appliances" sub={isDemo ? 'These are the demo household\'s appliances. Start your own to add and edit.' : 'Add what you use at home. Totals update as you go.'}>
-        {isDemo
-          ? <button className="btn btn-amber" onClick={startMine}>Start my own household</button>
-          : <button className="btn btn-teal" onClick={() => setEditing('new')}><Icon name="plus" size={18} /> Add appliance</button>}
+      <PageHead title="My appliances" sub={isDemo ? 'Try editing, adding or deleting. The demo is fictional, and you can reset it any time.' : 'Add what you use at home. Totals update as you go.'}>
+        <div className="flex flex-wrap gap-2">
+          {isDemo && demoEdited && <button className="btn btn-quiet" onClick={resetDemo}>Reset demo</button>}
+          {isDemo && <button className="btn btn-amber" onClick={startMine}>Start my own household</button>}
+          <button className="btn btn-teal" onClick={() => setEditing('new')}><Icon name="plus" size={18} /> Add appliance</button>
+        </div>
       </PageHead>
 
       <div className="wrap pb-16">
         {!appliances.length ? (
-          <Empty title="No appliances yet" text="Pick one from the library or type the watts from its label. Your first entry takes under a minute." action="Add my first appliance" onAction={() => setEditing('new')} />
+          <Empty title="No appliances yet" text={isDemo ? 'You deleted every demo appliance. Restore them to explore the demo again.' : 'Pick one from the library or type the watts from its label. Your first entry takes under a minute.'}
+            action={isDemo ? 'Restore demo appliances' : 'Add my first appliance'} onAction={isDemo ? resetDemo : () => setEditing('new')} />
         ) : (
           <>
             <div className="grid gap-4 md:grid-cols-[minmax(0,22rem)_1fr] md:items-center">
@@ -63,7 +66,7 @@ export default function Appliances() {
                     <thead className="bg-mist text-[.85rem] text-slate">
                       <tr>
                         <th className="py-3 pl-6 font-semibold">Appliance</th><th className="font-semibold">Qty</th><th className="font-semibold">Power</th>
-                        <th className="font-semibold">Hours/day</th><th className="font-semibold text-right">kWh/day</th><th className="font-semibold pl-6">Source</th>{!isDemo && <th className="pr-6"><span className="sr-only">Actions</span></th>}
+                        <th className="font-semibold">Hours/day</th><th className="font-semibold text-right">kWh/day</th><th className="font-semibold pl-6">Source</th><th className="pr-6"><span className="sr-only">Actions</span></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -73,7 +76,7 @@ export default function Appliances() {
                           <td>{a.qty}</td><td className="tabular-nums">{power(a)}</td><td className="tabular-nums">{hours(a)}</td>
                           <td className="num text-ink text-right text-lg">{fmtKwh2(kwhPerDay(a))}</td>
                           <td className="pl-6"><span className="rounded-full bg-teal-wash px-2.5 py-1 text-[.8rem] font-semibold text-teal">{a.source}</span></td>
-                          {!isDemo && <td className="pr-4 py-2">{actions(a)}</td>}
+                          <td className="pr-4 py-2">{actions(a)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -88,7 +91,7 @@ export default function Appliances() {
                           </div>
                           <p className="text-right shrink-0"><span className="num text-xl text-ink">{fmtKwh2(kwhPerDay(a))}</span><span className="hint block">kWh/day</span></p>
                         </div>
-                        {!isDemo && <div className="mt-3">{actions(a)}</div>}
+                        <div className="mt-3">{actions(a)}</div>
                       </li>
                     ))}
                   </ul>
