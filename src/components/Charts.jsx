@@ -1,4 +1,10 @@
+import { useEffect, useRef } from 'react'
+import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, LineController, LineElement, LinearScale, PointElement, Tooltip } from 'chart.js'
 import { fmtKwh, fmtKwh2, fmtPct } from '../lib/format.js'
+
+Chart.register(ArcElement, BarController, BarElement, CategoryScale, DoughnutController, LineController, LineElement, LinearScale, PointElement, Tooltip)
+Chart.defaults.font.family = 'Figtree, ui-sans-serif, system-ui, sans-serif'
+Chart.defaults.color = '#64748B'
 
 export const PALETTE = ['#134E4A', '#0F766E', '#F59E0B', '#14B8A6', '#FCD34D', '#94A3B8']
 export const PALETTE_DARK = ['#F59E0B', '#2DD4BF', '#FCD34D', '#5EEAD4', '#94A3B8', '#CCFBF1']
@@ -35,30 +41,60 @@ export function Legend({ rows, dark = false, className = '' }) {
   )
 }
 
-export function Doughnut({ rows, size = 190, thickness = 24, value, caption }) {
-  const colors = PALETTE
+
+const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+const TOOLTIP = { backgroundColor: '#134E4A', padding: 10, cornerRadius: 10, titleFont: { weight: '700' }, displayColors: false }
+
+/** Mounts a Chart.js chart on a canvas and rebuilds it when the data changes. */
+function useChart(build, key) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const chart = new Chart(ref.current, build())
+    return () => chart.destroy()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return ref
+}
+
+/** Draws each bar's value at its end, so numbers are visible without hovering. */
+const valueLabels = (format, horizontal) => ({
+  id: 'valueLabels',
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart
+    const data = chart.data.datasets[0].data
+    ctx.save()
+    ctx.font = '700 12px Figtree, sans-serif'
+    ctx.fillStyle = '#134E4A'
+    chart.getDatasetMeta(0).data.forEach((bar, i) => {
+      ctx.textAlign = horizontal ? 'left' : 'center'
+      ctx.textBaseline = horizontal ? 'middle' : 'bottom'
+      const x = horizontal ? bar.x + 8 : bar.x
+      const y = horizontal ? bar.y : bar.y - 6
+      ctx.lineWidth = 4
+      ctx.strokeStyle = '#fff'
+      ctx.lineJoin = 'round'
+      ctx.strokeText(format(data[i]), x, y)
+      ctx.fillText(format(data[i]), x, y)
+    })
+    ctx.restore()
+  },
+})
+
+export function Doughnut({ rows, size = 200, value, caption }) {
   const live = rows.filter((r) => r.kwh > 0)
-  const r = (size - thickness) / 2
-  const C = 2 * Math.PI * r
-  const gap = live.length > 1 ? 4 : 0
-  let acc = 0
+  const key = JSON.stringify(live.map((r) => [r.name, r.kwh]))
+  const ref = useChart(() => ({
+    type: 'doughnut',
+    data: { labels: live.map((r) => r.name), datasets: [{ data: live.map((r) => r.kwh), backgroundColor: live.map((_, i) => PALETTE[i % PALETTE.length]), borderColor: '#fff', borderWidth: 4, hoverOffset: 6 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '70%', animation: reduced() ? false : { duration: 800 },
+      plugins: { legend: { display: false }, tooltip: { ...TOOLTIP, callbacks: { label: (c) => `${fmtKwh(c.parsed)} kWh (${fmtPct(live[c.dataIndex].share)})` } } },
+    },
+  }), key)
   return (
     <div className="relative mx-auto" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img"
-        aria-label={`Share of use: ${live.map((x) => `${x.name} ${fmtPct(x.share)}`).join(', ')}`}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#EEF2F6" strokeWidth={thickness} />
-        {live.map((x, i) => {
-          const len = Math.max(x.share * C - gap, 1)
-          const el = (
-            <circle key={x.id ?? x.name} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={colors[i % colors.length]}
-              strokeWidth={thickness} strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-acc}
-              transform={`rotate(-90 ${size / 2} ${size / 2})`} />
-          )
-          acc += x.share * C
-          return el
-        })}
-      </svg>
-      <div className="absolute inset-0 grid place-content-center text-center">
+      <canvas ref={ref} role="img" aria-label={`Share of use: ${live.map((x) => `${x.name} ${fmtPct(x.share)}`).join(', ')}`} />
+      <div className="absolute inset-0 grid place-content-center text-center pointer-events-none">
         <span className="num text-3xl text-ink leading-none">{value}</span>
         <span className="hint mt-1">{caption}</span>
       </div>
@@ -66,52 +102,49 @@ export function Doughnut({ rows, size = 190, thickness = 24, value, caption }) {
   )
 }
 
-export function BarList({ rows, unit = 'kWh/day' }) {
-  const max = Math.max(...rows.map((r) => r.kwh), 0.0001)
+export function BarList({ rows }) {
+  const key = JSON.stringify(rows.map((r) => [r.name, r.kwh]))
+  const ref = useChart(() => ({
+    type: 'bar',
+    data: { labels: rows.map((r) => r.name), datasets: [{ data: rows.map((r) => r.kwh), backgroundColor: rows.map((_, i) => (i === 0 ? '#F59E0B' : '#0F766E')), borderRadius: 8, barThickness: 14 }] },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: reduced() ? false : { duration: 700 },
+      layout: { padding: { right: 56 } },
+      scales: { x: { display: false, beginAtZero: true }, y: { grid: { display: false }, border: { display: false }, ticks: { color: '#1E293B', font: { size: 13, weight: '600' } } } },
+      plugins: { legend: { display: false }, tooltip: { ...TOOLTIP, callbacks: { label: (c) => `${fmtKwh2(c.parsed.x)} kWh/day` } } },
+    },
+    plugins: [valueLabels(fmtKwh2, true)],
+  }), key)
   return (
-    <ol className="grid gap-3.5">
-      {rows.map((r, i) => (
-        <li key={r.id}>
-          <div className="flex items-baseline justify-between gap-3 text-[.95rem]">
-            <span className="font-semibold">{r.name}</span>
-            <span><span className="num text-ink">{fmtKwh2(r.kwh)}</span> <span className="hint">{unit}</span></span>
-          </div>
-          <div className="mt-1.5 h-3 rounded-full bg-mist overflow-hidden">
-            <div className="band-seg h-full rounded-full" style={{ width: `${(r.kwh / max) * 100}%`, background: i === 0 ? '#F59E0B' : '#0F766E', animationDelay: `${i * 60}ms` }} />
-          </div>
-        </li>
-      ))}
-    </ol>
+    <div style={{ height: rows.length * 42 + 8 }}>
+      <canvas ref={ref} role="img" aria-label={`kWh per day: ${rows.map((r) => `${r.name} ${fmtKwh2(r.kwh)}`).join(', ')}`} />
+    </div>
   )
 }
 
 export function Columns({ items, unit, average }) {
-  if (!items.length) return null
-  const W = 320, H = 170, base = 140, top = 14
-  const max = Math.max(...items.map((d) => d.value), average || 0) * 1.08
-  const step = W / items.length
-  const bw = Math.min(30, step * 0.55)
-  const y = (v) => base - (v / max) * (base - top)
+  const key = JSON.stringify([items, average])
   const best = Math.max(...items.map((d) => d.value))
+  const ref = useChart(() => ({
+    data: {
+      labels: items.map((d) => d.label),
+      datasets: [
+        { type: 'bar', data: items.map((d) => d.value), backgroundColor: items.map((d) => (d.value === best ? '#F59E0B' : '#0F766E')), borderRadius: 8, maxBarThickness: 34 },
+        ...(average ? [{ type: 'line', data: items.map(() => average), borderColor: '#64748B', borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0 }] : []),
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: reduced() ? false : { duration: 700 },
+      layout: { padding: { top: 18 } },
+      scales: { y: { display: false, beginAtZero: true, grace: '8%' }, x: { grid: { display: false }, border: { color: '#dde4ec' } } },
+      plugins: { legend: { display: false }, tooltip: { ...TOOLTIP, filter: (c) => c.datasetIndex === 0, callbacks: { label: (c) => `${fmtKwh(c.parsed.y)} ${unit}` } } },
+    },
+    plugins: [valueLabels(fmtKwh, false)],
+  }), key)
+  if (!items.length) return null
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img"
-      aria-label={`${unit}: ${items.map((d) => `${d.label} ${fmtKwh(d.value)}`).join(', ')}`}>
-      <line x1="0" x2={W} y1={base} y2={base} stroke="#dde4ec" />
-      {average ? (
-        <g>
-          <line x1="0" x2={W} y1={y(average)} y2={y(average)} stroke="#64748B" strokeDasharray="4 4" />
-        </g>
-      ) : null}
-      {items.map((d, i) => {
-        const cx = step * i + step / 2
-        return (
-          <g key={d.label + i}>
-            <rect x={cx - bw / 2} y={y(d.value)} width={bw} height={base - y(d.value)} rx="7" fill={d.value === best ? '#F59E0B' : '#0F766E'} />
-            <text x={cx} y={y(d.value) - 5} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#134E4A" stroke="#fff" strokeWidth="4" paintOrder="stroke">{fmtKwh(d.value)}</text>
-            <text x={cx} y={base + 18} textAnchor="middle" fontSize="11" fill="#64748B">{d.label}</text>
-          </g>
-        )
-      })}
-    </svg>
+    <div className="h-[220px]">
+      <canvas ref={ref} role="img" aria-label={`${unit}: ${items.map((d) => `${d.label} ${fmtKwh(d.value)}`).join(', ')}`} />
+    </div>
   )
 }

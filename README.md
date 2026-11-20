@@ -14,7 +14,7 @@ It does not solve power cuts, utility pricing or automatic meter reading.
 
 - Demo mode with clearly labelled fictional data
 - Library of 15 common appliances with editable example watts
-- Add, edit and delete appliances (with delete confirmation)
+- Add, edit and delete appliances (with delete confirmation), including in demo mode, with a reset button
 - Three ways to enter data: library, watts and hours, or a known kWh value
 - Daily and monthly energy, and cost from the user's own tariff
 - "What if" scenario for running an appliance less
@@ -52,7 +52,7 @@ Example: a 100 W television used 5 hours a day = 0.5 kWh per day.
 
 ## Tech
 
-React, Vite, JavaScript, Tailwind CSS 4, React Router. Charts are hand-built SVG. Fonts: Bricolage Grotesque and Figtree from Google Fonts. Tests with Vitest.
+React, Vite, JavaScript, Tailwind CSS 4, React Router. Charts use Chart.js. Fonts: Bricolage Grotesque and Figtree from Google Fonts. Tests with Vitest.
 
 ## Run it
 
