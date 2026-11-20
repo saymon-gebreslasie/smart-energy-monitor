@@ -7,7 +7,7 @@ import { validateTariff } from '../lib/validate.js'
 import { Field, PageHead } from '../components/ui.jsx'
 
 export default function Estimator() {
-  const { isDemo, tariff, setTariff, sum, appliances } = useData()
+  const { isDemo, tariff, setTariff, sum, appliances, startMine } = useData()
   const [draft, setDraft] = useState(String(tariff ?? ''))
   const [saved, setSaved] = useState(false)
   useEffect(() => { setDraft(String(tariff ?? '')) }, [tariff, isDemo])
@@ -48,7 +48,7 @@ export default function Estimator() {
               </div>
             </Field>
           </div>
-          {isDemo && <Link to="/appliances" onClick={() => {}} className="btn btn-amber mt-5">Start my own household</Link>}
+          {isDemo && <Link to="/appliances" onClick={startMine} className="btn btn-amber mt-5">Start my own household</Link>}
           <ul className="mt-6 grid gap-2 hint">
             <li>A month is assumed to be {DAYS_PER_MONTH} days.</li>
             <li>Real bills may include tiered rates, fixed charges and taxes, so the total can differ from your EEU bill.</li>
