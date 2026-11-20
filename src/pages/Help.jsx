@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useData } from '../state/Store.jsx'
+import { validateTariff } from '../lib/validate.js'
 import { Field, PageHead } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 
@@ -11,9 +12,14 @@ const FAQ = [
 ]
 
 export default function Help() {
-  const { isDemo, rawName, setName, tariff, reset } = useData()
+  const { isDemo, rawName, setName, tariff, setTariff, reset } = useData()
   const [open, setOpen] = useState(0)
   const [confirm, setConfirm] = useState(false)
+  const [draft, setDraft] = useState(String(tariff ?? ''))
+  const [touched, setTouched] = useState(false)
+  useEffect(() => { setDraft(String(tariff ?? '')) }, [tariff, isDemo])
+  const rateError = touched && draft !== '' ? validateTariff(draft) : ''
+  const commitRate = () => { setTouched(true); if (!isDemo && !validateTariff(draft)) setTariff(draft) }
 
   return (
     <>
@@ -46,8 +52,15 @@ export default function Help() {
           <h2 className="text-2xl font-bold text-ink">Settings</h2>
           <dl className="mt-4 text-[.95rem] grid gap-2">
             <div className="flex justify-between"><dt className="text-slate">Currency</dt><dd className="font-semibold">ETB</dd></div>
-            <div className="flex justify-between"><dt className="text-slate">Electricity rate</dt><dd className="font-semibold">{isDemo ? '2.00 (demo sample)' : tariff ? `${Number(tariff).toFixed(2)} ETB/kWh` : 'not set yet'}</dd></div>
           </dl>
+          <div className="mt-5">
+            <Field id="hh-rate" label="Electricity rate (ETB per kWh)" error={rateError}
+              hint={isDemo ? 'The demo uses a sample rate of 2.00. Start your own household to set yours.' : 'Use the rate from your own bill.'}>
+              <input id="hh-rate" className="field" inputMode="decimal" value={isDemo ? '2.00' : draft} disabled={isDemo}
+                onChange={(e) => { setDraft(e.target.value); setTouched(false) }} onBlur={commitRate}
+                onKeyDown={(e) => e.key === 'Enter' && commitRate()} aria-invalid={Boolean(rateError)} aria-describedby="hh-rate-msg" />
+            </Field>
+          </div>
           <div className="mt-5">
             <Field id="hh" label="Household name" hint={isDemo ? 'Start your own household to rename it.' : ''}>
               <input id="hh" className="field" value={isDemo ? 'Demo family' : rawName} disabled={isDemo} maxLength={40} placeholder="My household" onChange={(e) => setName(e.target.value)} />
