@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useData } from '../state/Store.jsx'
-import { cost, ranking, shareByGroup, topWithOthers } from '../lib/calc.js'
+import { cost, ranking, shareByCategory, topWithOthers } from '../lib/calc.js'
 import { fmtEtb, fmtKwh } from '../lib/format.js'
 import { buildTips } from '../lib/tips.js'
 import { BarList, Columns, Doughnut, Legend, LoadBand } from '../components/Charts.jsx'
@@ -36,7 +36,7 @@ export default function Dashboard() {
 
   const rows = ranking(appliances)
   const bandRows = topWithOthers(rows, 4)
-  const groups = shareByGroup(appliances)
+  const groups = shareByCategory(appliances)
   const monthCost = cost(sum.month, tariff)
   const tips = buildTips(appliances).slice(0, 3)
   const avg = week ? week.reduce((s, d) => s + d.kwh, 0) / week.length : 0

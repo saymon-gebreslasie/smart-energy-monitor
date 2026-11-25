@@ -6,8 +6,8 @@ Chart.register(ArcElement, BarController, BarElement, CategoryScale, DoughnutCon
 Chart.defaults.font.family = 'Figtree, ui-sans-serif, system-ui, sans-serif'
 Chart.defaults.color = '#64748B'
 
-export const PALETTE = ['#134E4A', '#0F766E', '#F59E0B', '#14B8A6', '#FCD34D', '#94A3B8']
-export const PALETTE_DARK = ['#F59E0B', '#2DD4BF', '#FCD34D', '#5EEAD4', '#94A3B8', '#CCFBF1']
+export const PALETTE = ['#134E4A', '#0F766E', '#F59E0B', '#14B8A6', '#FCD34D', '#94A3B8', '#B45309', '#5EEAD4']
+export const PALETTE_DARK = ['#F59E0B', '#2DD4BF', '#FCD34D', '#5EEAD4', '#94A3B8', '#CCFBF1', '#FDBA74', '#99F6E4']
 
 const pick = (dark) => (dark ? PALETTE_DARK : PALETTE)
 

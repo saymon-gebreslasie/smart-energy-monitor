@@ -36,16 +36,15 @@ export function cost(kwh, tariff) {
   return Number.isFinite(t) && t > 0 ? kwh * t : null
 }
 
-export const GROUPS = ['Cooking', 'Water heating', 'Cooling', 'Other']
-export const groupOf = (a) => (GROUPS.includes(a.category) ? a.category : 'Other')
-
-/** Share of daily use per group, as fractions of the total. */
-export function shareByGroup(appliances) {
+/** Share of daily use per category (every category the household uses), largest first. */
+export function shareByCategory(appliances) {
   const { day } = totals(appliances)
-  return GROUPS.map((name) => {
-    const kwh = appliances.filter((a) => groupOf(a) === name).reduce((s, a) => s + kwhPerDay(a), 0)
-    return { name, kwh, share: day > 0 ? kwh / day : 0 }
-  })
+  const sums = new Map()
+  for (const a of appliances) sums.set(a.category || 'Other', (sums.get(a.category || 'Other') || 0) + kwhPerDay(a))
+  return [...sums.entries()]
+    .map(([name, kwh]) => ({ id: name, name, kwh, share: day > 0 ? kwh / day : 0 }))
+    .filter((r) => r.kwh > 0)
+    .sort((x, y) => y.kwh - x.kwh)
 }
 
 /** Appliances sorted by daily use, largest first, with their share of the total. */

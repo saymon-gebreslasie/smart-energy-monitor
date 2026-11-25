@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cost, kwhPerDay, kwhPerMonth, shareByGroup, topWithOthers, ranking, totals, whatIfSaving } from './calc.js'
+import { cost, kwhPerDay, kwhPerMonth, shareByCategory, topWithOthers, ranking, totals, whatIfSaving } from './calc.js'
 import { DEMO_APPLIANCES } from './demo.js'
 import { validateAppliance, validateTariff } from './validate.js'
 import { buildTips } from './tips.js'
@@ -35,10 +35,18 @@ describe('demo household', () => {
     expect(Math.round(sum.month)).toBe(247)
     expect(Math.round(cost(sum.month, 2))).toBe(494)
   })
-  it('groups usage into four shares that add up to 100%', () => {
-    const shares = shareByGroup(DEMO_APPLIANCES)
-    expect(shares.reduce((s, g) => s + g.share, 0)).toBeCloseTo(1)
+  it('shows each category under its own name, largest first', () => {
+    const shares = shareByCategory(DEMO_APPLIANCES)
+    expect(shares.reduce((x, g) => x + g.share, 0)).toBeCloseTo(1)
+    expect(shares.map((g) => g.name).slice(0, 3)).toEqual(['Cooking', 'Water heating', 'Cooling'])
     expect(Math.round(shares[0].share * 100)).toBe(38)
+  })
+  it('keeps Computing as Computing, not Other', () => {
+    const laptop = [{ id: 'l', name: 'Laptop', category: 'Computing', qty: 1, input: 'watts', watts: 50, hours: 4 }]
+    const shares = shareByCategory(laptop)
+    expect(shares).toHaveLength(1)
+    expect(shares[0].name).toBe('Computing')
+    expect(shares[0].share).toBe(1)
   })
   it('ranks the stove first and folds the tail into Others', () => {
     const rows = ranking(DEMO_APPLIANCES)
