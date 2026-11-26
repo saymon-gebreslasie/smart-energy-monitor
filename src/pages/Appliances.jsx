@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/index.jsx'
 import { cost, kwhPerDay } from '../lib/calc.js'
 import { fmtEtb, fmtKwh2, fmtKwh } from '../lib/format.js'
 import { CATEGORIES } from '../lib/library.js'
+import { describeHours, describePower } from '../lib/describe.js'
 import { Empty, PageHead } from '../components/ui.jsx'
 import Modal from '../components/Modal.jsx'
 import ApplianceForm from '../components/ApplianceForm.jsx'
@@ -18,8 +19,8 @@ export default function Appliances() {
   const [editing, setEditing] = useState(null)
   const [deleting, setDeleting] = useState(null)
 
-  const power = (a) => ({ watts: `${a.watts} W`, kwhDay: `${a.kwh} ${t('u.kwhDay')}`, kwhCycle: `${a.kwh} ${t('in.kwhCycle')}`, kwhMonth: `${a.kwh} ${t('in.kwhMonth')}` })[a.input]
-  const hours = (a) => (a.input === 'watts' ? t('u.h', { n: a.hours }) : a.input === 'kwhCycle' ? t('u.perWeek', { n: a.cyclesPerWeek }) : t('u.known'))
+  const power = (a) => describePower(a, t)
+  const hours = (a) => describeHours(a, t)
 
   const cats = useMemo(() => ['All', ...CATEGORIES.filter((c) => appliances.some((a) => a.category === c))], [appliances])
   const list = appliances.filter((a) => (cat === 'All' || a.category === cat) && an(a).toLowerCase().includes(q.trim().toLowerCase()))

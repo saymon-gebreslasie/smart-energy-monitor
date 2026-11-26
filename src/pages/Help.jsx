@@ -5,6 +5,8 @@ import { validateTariff } from '../lib/validate.js'
 import { Field, PageHead } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 
+const OWNER_EMAIL = 'saymon.gebresslasie@gmail.com'
+
 export default function Help() {
   const { isDemo, rawName, setName, tariff, setTariff, reset } = useData()
   const { t } = useI18n()
@@ -40,6 +42,15 @@ export default function Help() {
                 {open === i && <p id={`faq-${i}`} className="px-5 md:px-8 pb-6 -mt-1 max-w-prose text-slate">{t(`help.a${n}`)}</p>}
               </div>
             ))}
+          </section>
+          <section className="rounded-[1.5rem] bg-ink text-white p-6 md:p-8" aria-labelledby="contact-h">
+            <h2 id="contact-h" className="text-2xl font-bold">{t('contact.title')}</h2>
+            <p className="mt-3 max-w-prose text-teal-soft/95">{t('contact.text')}</p>
+            <p className="mt-2 max-w-prose text-[.92rem] text-teal-soft/75">{t('contact.tip')}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <a className="btn btn-amber" href={`mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(t('contact.subject'))}`}><Icon name="mail" size={18} /> {t('contact.button')}</a>
+              <p className="text-[.95rem]"><span className="text-teal-soft/75">{t('contact.email')}: </span><a className="font-bold underline decoration-amber decoration-2 underline-offset-4 break-all" href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a></p>
+            </div>
           </section>
         </div>
 

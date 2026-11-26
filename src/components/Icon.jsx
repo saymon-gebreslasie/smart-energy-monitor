@@ -14,6 +14,8 @@ const PATHS = {
   bolt: 'M13 3 5 13h6l-1 8 8-10h-6z',
   chevron: 'M7 10l5 5 5-5',
   arrow: 'M5 12h14M13 6l6 6-6 6',
+  download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
 }
 
 export default function Icon({ name, size = 22, stroke = 1.9, className = '' }) {

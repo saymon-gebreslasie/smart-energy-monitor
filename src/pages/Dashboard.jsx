@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../state/Store.jsx'
 import { useI18n } from '../i18n/index.jsx'
@@ -23,8 +24,23 @@ function Stat({ label, value, unit, note }) {
 
 export default function Dashboard() {
   const { isDemo, appliances, tariff, sum, rawName, week, snapshots, saveSnapshot } = useData()
-  const { t, an, hh, nameRows, period } = useI18n()
+  const { t, an, hh, nameRows, period, lang, locale } = useI18n()
   const name = hh(isDemo, rawName)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  const download = async () => {
+    setBusy(true); setFailed(false)
+    try {
+      const { downloadReport } = await import('../pdf/report.js')
+      await downloadReport({ t, an, lang, locale, name, isDemo, appliances, tariff })
+    } catch (e) {
+      console.error(e)
+      setFailed(true)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   if (!appliances.length) {
     return (
@@ -49,7 +65,14 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHead title={t('dash.title')} sub={t('dash.sub', { name })} />
+      <PageHead title={t('dash.title')} sub={t('dash.sub', { name })}>
+        <div className="flex flex-col items-start sm:items-end gap-1.5">
+          <button className="btn btn-teal" onClick={download} disabled={busy} aria-busy={busy}>
+            <Icon name="download" size={18} /> {t(busy ? 'pdf.busy' : 'pdf.button')}
+          </button>
+          {failed && <p role="alert" className="text-[.85rem] font-semibold text-[#c2410c]">{t('pdf.error')}</p>}
+        </div>
+      </PageHead>
       <div className="wrap pb-16 grid gap-6">
         <section aria-label={t('dash.title')} className="rounded-[1.75rem] bg-ink overflow-hidden">
           <div className="grid grid-cols-2 lg:grid-cols-4 [&>*]:border-teal/50 [&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(even)]:border-l lg:[&>*:nth-child(odd)]:border-l lg:[&>*:first-child]:border-l-0">
