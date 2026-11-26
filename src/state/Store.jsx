@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
-import { DEMO_APPLIANCES, DEMO_NAME, DEMO_SNAPSHOTS, DEMO_TARIFF, DEMO_WEEK } from '../lib/demo.js'
+import { DEMO_APPLIANCES, DEMO_SNAPSHOTS, DEMO_TARIFF, DEMO_WEEK } from '../lib/demo.js'
 import { totals } from '../lib/calc.js'
 
 const KEY = 'smart-energy-monitor.v1'
@@ -76,13 +76,11 @@ export function StoreProvider({ children }) {
     const appliances = isDemo ? state.demoAppliances ?? DEMO_APPLIANCES : state.appliances
     const tariff = isDemo ? DEMO_TARIFF : state.tariff
     const snapshots = isDemo ? DEMO_SNAPSHOTS : state.snapshots
-    const name = isDemo ? DEMO_NAME : state.name.trim() || 'My household'
     return {
       isDemo,
       appliances,
       tariff,
       snapshots,
-      name,
       rawName: state.name,
       week: isDemo ? DEMO_WEEK : null,
       sum: totals(appliances),

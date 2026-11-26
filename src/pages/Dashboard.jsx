@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { useData } from '../state/Store.jsx'
+import { useI18n } from '../i18n/index.jsx'
 import { cost, ranking, shareByCategory, topWithOthers } from '../lib/calc.js'
 import { fmtEtb, fmtKwh } from '../lib/format.js'
 import { buildTips } from '../lib/tips.js'
 import { BarList, Columns, Doughnut, Legend, LoadBand } from '../components/Charts.jsx'
-import { Empty, PageHead, monthLabel } from '../components/ui.jsx'
+import { Empty, PageHead, monthKey } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 
 function Stat({ label, value, unit, note }) {
@@ -21,44 +22,45 @@ function Stat({ label, value, unit, note }) {
 }
 
 export default function Dashboard() {
-  const { isDemo, appliances, tariff, sum, name, week, snapshots, saveSnapshot } = useData()
+  const { isDemo, appliances, tariff, sum, rawName, week, snapshots, saveSnapshot } = useData()
+  const { t, an, hh, nameRows, period } = useI18n()
+  const name = hh(isDemo, rawName)
 
   if (!appliances.length) {
     return (
       <>
-        <PageHead title="Dashboard" sub={`Estimated use for "${name}"`} />
+        <PageHead title={t('dash.title')} sub={t('dash.sub', { name })} />
         <div className="wrap pb-16">
-          <Empty title="Your dashboard is waiting for appliances" text="Add the appliances you use at home and this page fills with your estimated kWh, cost and saving tips." to="/appliances" action="Add my first appliance" />
+          <Empty title={t('dash.emptyTitle')} text={t('dash.emptyText')} to="/appliances" action={t('dash.addFirst')} />
         </div>
       </>
     )
   }
 
-  const rows = ranking(appliances)
-  const bandRows = topWithOthers(rows, 4)
-  const groups = shareByCategory(appliances)
+  const rows = nameRows(ranking(appliances), appliances)
+  const bandRows = nameRows(topWithOthers(ranking(appliances), 4), appliances)
+  const groups = shareByCategory(appliances).map((g) => ({ ...g, name: t(`cat.${g.id}`) }))
   const monthCost = cost(sum.month, tariff)
-  const tips = buildTips(appliances).slice(0, 3)
+  const tips = buildTips(appliances, an).slice(0, 3)
   const avg = week ? week.reduce((s, d) => s + d.kwh, 0) / week.length : 0
-
   const history = isDemo
-    ? week.map((d) => ({ label: d.day, value: d.kwh }))
-    : snapshots.map((s) => ({ label: s.label.split(' ')[0], value: s.kwhMonth }))
+    ? week.map((d) => ({ label: t(`day.${d.day}`), value: d.kwh }))
+    : snapshots.map((s) => ({ label: period(s.label, true), value: s.kwhMonth }))
 
   return (
     <>
-      <PageHead title="Dashboard" sub={`Estimated use for "${name}"`} />
+      <PageHead title={t('dash.title')} sub={t('dash.sub', { name })} />
       <div className="wrap pb-16 grid gap-6">
-        <section aria-label="Summary" className="rounded-[1.75rem] bg-ink overflow-hidden">
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-teal/60 [&>*]:border-teal/50 [&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(even)]:border-l lg:[&>*:nth-child(odd)]:border-l lg:[&>*:first-child]:border-l-0">
-            <Stat label="Today (estimated)" value={fmtKwh(sum.day)} unit="kWh" note="sum of all appliances" />
-            <Stat label="This month (estimated)" value={fmtKwh(sum.month)} unit="kWh" note="30-day assumption" />
-            <Stat label="Estimated monthly cost" value={monthCost === null ? '-' : fmtEtb(monthCost)} unit={monthCost === null ? '' : 'ETB'}
-              note={monthCost === null ? 'enter your rate in the estimator' : `at ${Number(tariff).toFixed(2)} ETB/kWh${isDemo ? ' (sample rate)' : ' (your rate)'}`} />
-            <Stat label="Appliances" value={appliances.length} note={isDemo ? 'in the demo home' : 'in this household'} />
+        <section aria-label={t('dash.title')} className="rounded-[1.75rem] bg-ink overflow-hidden">
+          <div className="grid grid-cols-2 lg:grid-cols-4 [&>*]:border-teal/50 [&>*:nth-child(n+3)]:border-t lg:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(even)]:border-l lg:[&>*:nth-child(odd)]:border-l lg:[&>*:first-child]:border-l-0">
+            <Stat label={t('dash.today')} value={fmtKwh(sum.day)} unit="kWh" note={t('dash.todayNote')} />
+            <Stat label={t('dash.month')} value={fmtKwh(sum.month)} unit="kWh" note={t('dash.monthNote')} />
+            <Stat label={t('dash.cost')} value={monthCost === null ? '-' : fmtEtb(monthCost)} unit={monthCost === null ? '' : 'ETB'}
+              note={monthCost === null ? t('dash.costNoRate') : t(isDemo ? 'dash.costSample' : 'dash.costYour', { rate: Number(tariff).toFixed(2) })} />
+            <Stat label={t('dash.count')} value={appliances.length} note={t(isDemo ? 'dash.countDemo' : 'dash.countMine')} />
           </div>
           <div className="px-5 pb-6 pt-5 md:px-7 md:pb-7 border-t border-teal/50">
-            <p className="text-[.9rem] text-teal-soft/90 font-semibold mb-3">Where today's electricity goes</p>
+            <p className="text-[.9rem] text-teal-soft/90 font-semibold mb-3">{t('dash.bandTitle')}</p>
             <LoadBand rows={bandRows} dark height={22} />
             <Legend rows={bandRows} dark className="mt-4 text-teal-soft" />
           </div>
@@ -67,52 +69,50 @@ export default function Dashboard() {
         <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
           <div className="grid gap-6 content-start">
             <section className="panel p-6 md:p-8">
-              <h2 className="text-2xl font-bold text-ink">Estimated use by appliance</h2>
-              <p className="hint mt-1 mb-6">kWh per day</p>
+              <h2 className="text-2xl font-bold text-ink">{t('dash.byAppliance')}</h2>
+              <p className="hint mt-1 mb-6">{t('dash.perDay')}</p>
               <BarList rows={rows.slice(0, 8)} />
-              {rows.length > 8 && <p className="hint mt-5">Showing the 8 largest of {rows.length}. <Link to="/insights" className="underline text-teal font-semibold">See all in Insights</Link></p>}
+              {rows.length > 8 && <p className="hint mt-5">{t('dash.showing', { n: rows.length })} <Link to="/insights" className="underline text-teal font-semibold">{t('dash.seeAll')}</Link></p>}
             </section>
 
             <section className="panel p-6 md:p-8">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-2xl font-bold text-ink">{isDemo ? 'This week' : 'Saved monthly estimates'}</h2>
-                  <p className="hint mt-1">{isDemo ? 'kWh per day (sample history)' : 'kWh per month, saved by you'}</p>
+                  <h2 className="text-2xl font-bold text-ink">{t(isDemo ? 'dash.week' : 'dash.saved')}</h2>
+                  <p className="hint mt-1">{t(isDemo ? 'dash.weekNote' : 'dash.savedNote')}</p>
                 </div>
                 {!isDemo && (
-                  <button className="btn btn-quiet btn-sm" onClick={() => saveSnapshot({ label: monthLabel(), kwhMonth: Math.round(sum.month * 10) / 10 })}>
-                    <Icon name="plus" size={16} /> Save {monthLabel()}
+                  <button className="btn btn-quiet btn-sm" onClick={() => saveSnapshot({ label: monthKey(), kwhMonth: Math.round(sum.month * 10) / 10 })}>
+                    <Icon name="plus" size={16} /> {t('dash.save', { month: period(monthKey()) })}
                   </button>
                 )}
               </div>
               <div className="mt-4">
-                {history.length ? <Columns items={history} unit={isDemo ? 'kWh per day' : 'kWh per month'} average={isDemo ? avg : 0} /> : (
-                  <p className="text-slate py-6">Nothing saved yet. Save this month's estimate to start a record you can compare later.</p>
-                )}
+                {history.length ? <Columns items={history} unit={t(isDemo ? 'dash.perDay' : 'dash.perMonthUnit')} average={isDemo ? avg : 0} /> : <p className="text-slate py-6">{t('dash.nothingSaved')}</p>}
               </div>
-              {isDemo && <p className="hint mt-3">Average: about {fmtKwh(avg)} kWh per day</p>}
+              {isDemo && <p className="hint mt-3">{t('dash.average', { kwh: fmtKwh(avg) })}</p>}
             </section>
           </div>
 
           <div className="grid gap-6 content-start">
             <section className="panel p-6 md:p-8">
-              <h2 className="text-2xl font-bold text-ink">Share of daily use</h2>
-              <div className="my-6"><Doughnut rows={groups} value={fmtKwh(sum.day)} caption="kWh per day" /></div>
+              <h2 className="text-2xl font-bold text-ink">{t('dash.share')}</h2>
+              <div className="my-6"><Doughnut rows={groups} value={fmtKwh(sum.day)} caption={t('dash.perDay')} /></div>
               <Legend rows={groups} className="justify-center" />
             </section>
 
             <section className="rounded-[1.25rem] bg-amber-soft p-6 md:p-8">
-              <h2 className="text-2xl font-bold text-ink">What you can do</h2>
+              <h2 className="text-2xl font-bold text-ink">{t('dash.dowhat')}</h2>
               <ul className="mt-4 grid gap-4">
-                {tips.map((t) => (
-                  <li key={t.id} className="flex gap-3 text-[.98rem]">
+                {tips.map((tip) => (
+                  <li key={tip.id} className="flex gap-3 text-[.98rem]">
                     <span className="mt-1 h-5 w-5 shrink-0 rounded-full bg-amber grid place-items-center text-ink"><Icon name="check" size={13} stroke={3} /></span>
-                    <span>{t.text}</span>
+                    <span>{t(tip.key, tip.vars)}</span>
                   </li>
                 ))}
               </ul>
               <Link to="/insights" className="mt-5 inline-flex items-center gap-1.5 font-bold text-ink underline decoration-amber decoration-2 underline-offset-4">
-                See all insights <Icon name="arrow" size={16} />
+                {t('dash.seeInsights')} <Icon name="arrow" size={16} />
               </Link>
             </section>
           </div>

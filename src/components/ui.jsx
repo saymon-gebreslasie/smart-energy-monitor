@@ -25,7 +25,8 @@ export function Empty({ title, text, to, action, onAction }) {
   )
 }
 
-export const monthLabel = (d = new Date()) => d.toLocaleString('en-US', { month: 'short', year: 'numeric' })
+/** Saved months are keyed as YYYY-MM so they can be shown in any language. */
+export const monthKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 
 export function Field({ id, label, hint, error, children }) {
   return (

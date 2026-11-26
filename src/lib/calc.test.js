@@ -90,9 +90,16 @@ describe('validation', () => {
 })
 
 describe('tips', () => {
-  it('stays empty with no appliances and never mentions unplugging the fridge', () => {
+  it('stays empty with no appliances and never suggests unplugging the fridge', () => {
     expect(buildTips([])).toEqual([])
-    const text = buildTips(DEMO_APPLIANCES).map((t) => t.text).join(' ').toLowerCase()
-    expect(text).not.toMatch(/unplug (the )?(fridge|refrigerator)/)
+    const tips = buildTips(DEMO_APPLIANCES)
+    expect(tips.length).toBeGreaterThan(0)
+    expect(tips.every((t) => t.key.startsWith('tip.'))).toBe(true)
+    expect(tips.map((t) => t.key)).not.toContain('tip.unplugFridge')
+  })
+  it('names the two biggest users in the first tip', () => {
+    const top = buildTips(DEMO_APPLIANCES)[0]
+    expect(top.vars.a).toBe('Electric stove')
+    expect(top.vars.b).toBe('Water heater')
   })
 })
