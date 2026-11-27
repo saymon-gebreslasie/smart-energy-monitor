@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useData } from '../state/Store.jsx'
 import { useI18n } from '../i18n/index.jsx'
+import { useAuth } from '../state/Auth.jsx'
 import { validateTariff } from '../lib/validate.js'
 import { Field, PageHead } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
@@ -10,6 +11,7 @@ const OWNER_EMAIL = 'saymon.gebresslasie@gmail.com'
 export default function Help() {
   const { isDemo, rawName, setName, tariff, setTariff, reset } = useData()
   const { t } = useI18n()
+  const { user } = useAuth()
   const [open, setOpen] = useState(0)
   const [confirm, setConfirm] = useState(false)
   const [draft, setDraft] = useState(String(tariff ?? ''))
@@ -75,7 +77,7 @@ export default function Help() {
             <div className="mt-6 pt-5 border-t border-line">
               {!confirm ? <button className="btn btn-quiet btn-sm" onClick={() => setConfirm(true)}>{t('set.clear')}</button> : (
                 <div>
-                  <p className="text-[.92rem]">{t('set.clearText')}</p>
+                  <p className="text-[.92rem]">{t(user ? 'set.clearTextAcct' : 'set.clearText')}</p>
                   <div className="mt-3 flex gap-2">
                     <button className="btn btn-sm text-white bg-[#c2410c] hover:bg-[#9a3412]" onClick={() => { reset(); setConfirm(false) }}>{t('set.yes')}</button>
                     <button className="btn btn-quiet btn-sm" onClick={() => setConfirm(false)}>{t('set.keep')}</button>

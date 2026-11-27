@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
 import { DEMO_APPLIANCES, DEMO_SNAPSHOTS, DEMO_TARIFF, DEMO_WEEK } from '../lib/demo.js'
 import { totals } from '../lib/calc.js'
+import { cleanData } from '../lib/merge.js'
 
 const KEY = 'smart-energy-monitor.v1'
 
@@ -12,11 +13,8 @@ function load() {
     if (!raw || typeof raw !== 'object') return blank
     return {
       mode: raw.mode === 'mine' ? 'mine' : 'demo',
-      name: typeof raw.name === 'string' ? raw.name.slice(0, 40) : '',
-      tariff: raw.tariff === '' || Number(raw.tariff) > 0 ? raw.tariff : '',
-      appliances: Array.isArray(raw.appliances) ? raw.appliances.filter((a) => a && a.id && a.name) : [],
+      ...cleanData(raw),
       demoAppliances: Array.isArray(raw.demoAppliances) ? raw.demoAppliances.filter((a) => a && a.id && a.name) : null,
-      snapshots: Array.isArray(raw.snapshots) ? raw.snapshots.filter((s) => s && s.id && Number.isFinite(s.kwhMonth)) : [],
     }
   } catch {
     return blank
@@ -53,6 +51,10 @@ function reducer(state, action) {
     }
     case 'reset':
       return { ...blank, mode: 'mine' }
+    case 'hydrate':
+      return { ...state, mode: 'mine', ...cleanData(action.data) }
+    case 'clearLocal':
+      return { ...blank }
     default:
       return state
   }
@@ -84,6 +86,10 @@ export function StoreProvider({ children }) {
       rawName: state.name,
       week: isDemo ? DEMO_WEEK : null,
       sum: totals(appliances),
+      started: state.mode === 'mine',
+      data: { name: state.name, tariff: state.tariff, appliances: state.appliances, snapshots: state.snapshots },
+      hydrate: (data) => dispatch({ type: 'hydrate', data }),
+      clearLocal: () => dispatch({ type: 'clearLocal' }),
       demoEdited: state.demoAppliances !== null,
       resetDemo: () => dispatch({ type: 'resetDemo' }),
       startMine: () => dispatch({ type: 'mode', mode: 'mine' }),

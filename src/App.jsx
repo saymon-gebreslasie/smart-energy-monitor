@@ -6,6 +6,8 @@ import Appliances from './pages/Appliances.jsx'
 import Estimator from './pages/Estimator.jsx'
 import Insights from './pages/Insights.jsx'
 import Help from './pages/Help.jsx'
+import Start from './pages/Start.jsx'
+import AuthPage from './pages/AuthPage.jsx'
 
 export default function App() {
   return (
@@ -17,6 +19,9 @@ export default function App() {
         <Route path="estimator" element={<Estimator />} />
         <Route path="insights" element={<Insights />} />
         <Route path="help" element={<Help />} />
+        <Route path="start" element={<Start />} />
+        <Route path="signin" element={<AuthPage mode="signin" />} />
+        <Route path="signup" element={<AuthPage mode="signup" />} />
         <Route path="*" element={<Home />} />
       </Route>
     </Routes>

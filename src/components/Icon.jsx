@@ -15,6 +15,7 @@ const PATHS = {
   chevron: 'M7 10l5 5 5-5',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
 }
 

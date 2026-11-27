@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useData } from '../state/Store.jsx'
+import { useBegin } from '../state/Auth.jsx'
 import { useI18n } from '../i18n/index.jsx'
 import { DAYS_PER_MONTH, cost, kwhPerDay, whatIfSaving } from '../lib/calc.js'
 import { fmtEtb, fmtKwh, fmtNum } from '../lib/format.js'
@@ -8,7 +8,8 @@ import { validateTariff } from '../lib/validate.js'
 import { Field, PageHead } from '../components/ui.jsx'
 
 export default function Estimator() {
-  const { isDemo, tariff, setTariff, sum, appliances, startMine } = useData()
+  const { isDemo, tariff, setTariff, sum, appliances } = useData()
+  const begin = useBegin()
   const { t, an } = useI18n()
   const [draft, setDraft] = useState(String(tariff ?? ''))
   const [saved, setSaved] = useState(false)
@@ -51,7 +52,7 @@ export default function Estimator() {
               </div>
             </Field>
           </div>
-          {isDemo && <Link to="/appliances" onClick={startMine} className="btn btn-amber mt-5">{t('demo.start')}</Link>}
+          {isDemo && <button onClick={() => begin()} className="btn btn-amber mt-5">{t('demo.start')}</button>}
           <ul className="mt-6 grid gap-2 hint">
             <li>{t('est.assume', { days: DAYS_PER_MONTH })}</li>
             <li>{t('est.bills')}</li>

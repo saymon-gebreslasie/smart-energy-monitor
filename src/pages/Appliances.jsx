@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../state/Store.jsx'
+import { useAuth, useBegin } from '../state/Auth.jsx'
 import { useI18n } from '../i18n/index.jsx'
 import { cost, kwhPerDay } from '../lib/calc.js'
 import { fmtEtb, fmtKwh2, fmtKwh } from '../lib/format.js'
@@ -12,7 +13,9 @@ import ApplianceForm from '../components/ApplianceForm.jsx'
 import Icon from '../components/Icon.jsx'
 
 export default function Appliances() {
-  const { isDemo, appliances, tariff, sum, add, update, remove, startMine, resetDemo, demoEdited } = useData()
+  const { isDemo, appliances, tariff, sum, add, update, remove, resetDemo, demoEdited } = useData()
+  const { enabled, user } = useAuth()
+  const begin = useBegin()
   const { t, an } = useI18n()
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('All')
@@ -38,7 +41,7 @@ export default function Appliances() {
       <PageHead title={t('app.title')} sub={t(isDemo ? 'app.subDemo' : 'app.subMine')}>
         <div className="flex flex-wrap gap-2">
           {isDemo && demoEdited && <button className="btn btn-quiet" onClick={resetDemo}>{t('app.reset')}</button>}
-          {isDemo && <button className="btn btn-amber" onClick={startMine}>{t('demo.start')}</button>}
+          {isDemo && <button className="btn btn-amber" onClick={() => begin()}>{t('demo.start')}</button>}
           <button className="btn btn-teal" onClick={() => setEditing('new')}><Icon name="plus" size={18} /> {t('app.add')}</button>
         </div>
       </PageHead>
@@ -111,6 +114,12 @@ export default function Appliances() {
                 ? <Link to="/estimator" className="font-bold underline decoration-amber decoration-2 underline-offset-4">{t('app.enterRate')}</Link>
                 : <><span className="num text-3xl">ETB {fmtEtb(monthCost)}</span> <span className="text-teal-soft">{t('app.costLine', { rate: Number(tariff).toFixed(2) })}</span></>}</p>
             </div>
+            {enabled && !user && !isDemo && (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-[1.25rem] bg-teal-wash px-5 py-4">
+                <p className="max-w-xl text-[.95rem] font-medium text-ink">{t('guest.note')}</p>
+                <Link to="/signup" className="btn btn-teal btn-sm">{t('start.createBtn')}</Link>
+              </div>
+            )}
             <p className="hint mt-4 max-w-2xl">{t('app.fridgeNote')}</p>
           </>
         )}

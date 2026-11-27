@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useData } from '../state/Store.jsx'
+import { useBegin } from '../state/Auth.jsx'
 import { useI18n } from '../i18n/index.jsx'
 import { DEMO_APPLIANCES } from '../lib/demo.js'
 import { ranking, topWithOthers, totals } from '../lib/calc.js'
@@ -60,7 +61,8 @@ function TryOne() {
 }
 
 export default function Home() {
-  const { startMine, startDemo } = useData()
+  const { startDemo } = useData()
+  const begin = useBegin()
   const { t, nameRows } = useI18n()
   const go = useNavigate()
   const rows = nameRows(topWithOthers(ranking(DEMO_APPLIANCES), 4), DEMO_APPLIANCES)
@@ -75,7 +77,7 @@ export default function Home() {
               <h1 className="text-[clamp(2.4rem,7vw,5rem)] font-extrabold leading-[.98] tracking-[-.035em]">{t('home.h1')}</h1>
               <p className="mt-6 text-lg text-teal-soft/90 max-w-[34rem]">{t('home.lead')}</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <button className="btn btn-amber" onClick={() => { startMine(); go('/appliances') }}>{t('home.cta')}</button>
+                <button className="btn btn-amber" onClick={() => begin()}>{t('home.cta')}</button>
                 <button className="btn btn-ghost text-white" onClick={() => { startDemo(); go('/dashboard') }}>{t('home.demo')}</button>
               </div>
               <p className="mt-5 text-[.92rem] text-teal-soft/75">{t('home.free')}</p>
@@ -133,7 +135,7 @@ export default function Home() {
             <h2 className="text-[clamp(1.7rem,4vw,2.6rem)] font-extrabold text-ink">{t('cta.title')}</h2>
             <p className="mt-3 text-amber-deep font-medium">{t('cta.sub')}</p>
           </div>
-          <button className="btn btn-teal" onClick={() => { startMine(); go('/appliances') }}>{t('home.cta')} <Icon name="arrow" size={18} /></button>
+          <button className="btn btn-teal" onClick={() => begin()}>{t('home.cta')} <Icon name="arrow" size={18} /></button>
         </div>
       </section>
     </>
