@@ -30,6 +30,8 @@
   }
   h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.08; }
   :focus-visible { outline: 3px solid var(--color-amber); outline-offset: 2px; border-radius: 6px; }
+  /* Grid children may shrink below their content width, so charts and tables never push the page wider. */
+  .grid > * { min-width: 0; }
   :lang(am) body { line-height: 1.7; }
   :lang(am) h1, :lang(am) h2, :lang(am) h3 { letter-spacing: 0; line-height: 1.25; }
   ::selection { background: var(--color-teal-soft); }

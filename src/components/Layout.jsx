@@ -18,12 +18,12 @@ export function Logo() {
   const { t } = useI18n()
   return (
     <Link to="/" className="flex items-center gap-2.5 text-ink" aria-label={t('a11y.home')}>
-      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
         <rect width="32" height="32" rx="9" fill="#134E4A" />
         <path d="M8 20a8 8 0 1 1 16 0" fill="none" stroke="#F59E0B" strokeWidth="3.2" strokeLinecap="round" />
         <path d="M16 20l4-6" stroke="#F1F5F9" strokeWidth="2.6" strokeLinecap="round" />
       </svg>
-      <span className="font-display text-[1.12rem] font-bold tracking-tight leading-none">Smart Energy<br className="sm:hidden" /> Monitor</span>
+      <span className="font-display text-[1.12rem] font-bold tracking-tight leading-none sm:whitespace-nowrap max-[429px]:sr-only">Smart Energy<br className="sm:hidden" /> Monitor</span>
     </Link>
   )
 }
@@ -72,12 +72,14 @@ function AccountMenu() {
     document.addEventListener('keydown', esc)
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc) }
   }, [open])
-  if (!enabled) return null
+  // Buttons show whenever accounts are set up, and while developing so the layout can be checked.
+  if (!enabled && !import.meta.env.DEV) return null
   if (!user) {
     return (
-      <Link to="/signin" className="btn btn-quiet btn-sm" aria-label={t('start.signIn')}>
-        <Icon name="user" size={16} /><span className="hidden sm:inline">{t('start.signIn')}</span>
-      </Link>
+      <div className="flex items-center gap-1.5">
+        <Link to="/signin" className="btn btn-quiet btn-sm whitespace-nowrap max-sm:!min-h-8 max-sm:!px-2.5 max-sm:!text-[.8rem]">{t('start.signIn')}</Link>
+        <Link to="/signup" className="btn btn-teal btn-sm whitespace-nowrap max-sm:!min-h-8 max-sm:!px-2.5 max-sm:!text-[.8rem]">{t('nav.signUp')}</Link>
+      </div>
     )
   }
   return (
@@ -122,10 +124,10 @@ export default function Layout() {
       <header className="sticky top-0 z-30 bg-mist/90 backdrop-blur border-b border-line">
         <div className="wrap flex items-center justify-between gap-3 h-16">
           <Logo />
-          <nav aria-label={t('a11y.main')} className="hidden md:flex items-center gap-1">
+          <nav aria-label={t('a11y.main')} className="hidden lg:flex items-center gap-1">
             {NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end}
-                className={({ isActive }) => `relative px-3.5 py-2 rounded-full text-[.95rem] font-semibold transition-colors ${isActive ? 'bg-ink text-white' : 'text-slate-ink hover:bg-white'}`}>
+                className={({ isActive }) => `relative whitespace-nowrap px-2.5 xl:px-3.5 py-2 rounded-full text-[.9rem] xl:text-[.95rem] font-semibold transition-colors ${n.desktopOnly ? 'hidden xl:block ' : ''}${isActive ? 'bg-ink text-white' : 'text-slate-ink hover:bg-white'}`}>
                 {t(n.key)}
               </NavLink>
             ))}
@@ -142,14 +144,14 @@ export default function Layout() {
 
       <main id="main" className="flex-1"><Outlet /></main>
 
-      <footer className="border-t border-line bg-white pb-28 md:pb-0">
+      <footer className="border-t border-line bg-white pb-28 lg:pb-0">
         <div className="wrap py-8 grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
           <p className="hint max-w-xl">{t('footer.disclaimer')}</p>
           <p className="hint">Smart Energy Monitor</p>
         </div>
       </footer>
 
-      <nav aria-label={t('a11y.main')} className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-line pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label={t('a11y.main')} className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-line pb-[env(safe-area-inset-bottom)]">
         <ul className="grid grid-cols-5">
           {NAV.filter((n) => !n.desktopOnly).map((n) => (
             <li key={n.to}>
