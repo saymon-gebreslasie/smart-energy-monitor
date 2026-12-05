@@ -14,7 +14,7 @@ import Icon from '../components/Icon.jsx'
 
 export default function Appliances() {
   const { isDemo, appliances, tariff, sum, add, update, remove, resetDemo, demoEdited } = useData()
-  const { enabled, user } = useAuth()
+  const { user } = useAuth()
   const begin = useBegin()
   const { t, an } = useI18n()
   const [q, setQ] = useState('')
@@ -114,7 +114,7 @@ export default function Appliances() {
                 ? <Link to="/estimator" className="font-bold underline decoration-amber decoration-2 underline-offset-4">{t('app.enterRate')}</Link>
                 : <><span className="num text-3xl">ETB {fmtEtb(monthCost)}</span> <span className="text-teal-soft">{t('app.costLine', { rate: Number(tariff).toFixed(2) })}</span></>}</p>
             </div>
-            {enabled && !user && !isDemo && (
+            {!user && !isDemo && (
               <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-[1.25rem] bg-teal-wash px-5 py-4">
                 <p className="max-w-xl text-[.95rem] font-medium text-ink">{t('guest.note')}</p>
                 <Link to="/signup" className="btn btn-teal btn-sm">{t('start.createBtn')}</Link>

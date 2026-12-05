@@ -59,7 +59,7 @@ function DemoBanner() {
 }
 
 function AccountMenu() {
-  const { enabled, user, sync, signOut } = useAuth()
+  const { user, sync, signOut } = useAuth()
   const { t } = useI18n()
   const go = useNavigate()
   const [open, setOpen] = useState(false)
@@ -72,8 +72,7 @@ function AccountMenu() {
     document.addEventListener('keydown', esc)
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc) }
   }, [open])
-  // Buttons show whenever accounts are set up, and while developing so the layout can be checked.
-  if (!enabled && !import.meta.env.DEV) return null
+  // Sign in and Sign up always show. If accounts are not set up, those pages explain that.
   if (!user) {
     return (
       <div className="flex items-center gap-1.5">

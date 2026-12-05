@@ -1,7 +1,5 @@
-import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useData } from '../state/Store.jsx'
-import { useAuth } from '../state/Auth.jsx'
 import { useI18n } from '../i18n/index.jsx'
 import Icon from '../components/Icon.jsx'
 
@@ -9,9 +7,6 @@ export default function Start() {
   const { t } = useI18n()
   const go = useNavigate()
   const { startMine } = useData()
-  const { enabled } = useAuth()
-  useEffect(() => { if (!enabled) { startMine(); go('/appliances', { replace: true }) } }, [enabled, startMine, go])
-  if (!enabled) return null
 
   return (
     <div className="wrap py-10 md:py-16">

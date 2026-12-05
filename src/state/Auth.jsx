@@ -125,11 +125,11 @@ export const useAuth = () => {
 /** Starting a household: new visitors choose guest or account first; everyone else goes straight in. */
 export function useBegin() {
   const { started, startMine } = useData()
-  const { user, enabled } = useAuth()
+  const { user } = useAuth()
   const go = useNavigate()
   return useCallback((target = '/appliances') => {
-    if (enabled && !user && !started) { go('/start'); return }
+    if (!user && !started) { go('/start'); return }
     startMine()
     go(target)
-  }, [enabled, user, started, startMine, go])
+  }, [user, started, startMine, go])
 }
